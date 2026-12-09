@@ -1,0 +1,40 @@
+---
+// Shared hover/focus tooltip for chart marks. Any element with a data-tip
+// attribute shows it. Include once per page (Astro de-duplicates the script).
+---
+<div id="viz-tip" role="tooltip" hidden></div>
+<style is:global>
+  #viz-tip {
+    position: fixed; z-index: 50; pointer-events: none;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+    padding: .4rem .6rem; font-size: .85rem; line-height: 1.4; white-space: pre-line;
+  }
+  [data-tip] { cursor: default; outline: none; }
+  [data-tip]:focus-visible { outline: 2px solid var(--accent); }
+</style>
+<script>
+  const tip = document.getElementById("viz-tip") as HTMLDivElement;
+  function show(el: Element, x: number, y: number) {
+    tip.textContent = el.getAttribute("data-tip");
+    tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    const left = Math.min(x + 14, window.innerWidth - r.width - 8);
+    const top = y - r.height - 12 < 0 ? y + 16 : y - r.height - 12;
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  }
+  document.addEventListener("mousemove", (e) => {
+    const el = (e.target as Element).closest?.("[data-tip]");
+    if (el) show(el, e.clientX, e.clientY);
+    else tip.hidden = true;
+  });
+  document.addEventListener("focusin", (e) => {
+    const el = (e.target as Element).closest?.("[data-tip]");
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    show(el, r.left + r.width / 2, r.top);
+  });
+  document.addEventListener("focusout", () => (tip.hidden = true));
+</script>

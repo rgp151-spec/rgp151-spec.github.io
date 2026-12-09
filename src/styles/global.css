@@ -1,0 +1,140 @@
+:root {
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --text: #1d2329;
+  --muted: #5b6670;
+  --border: #e3e6e8;
+  --accent: #1f5f8b;
+  --accent-soft: #e8f1f7;
+  --good: #2e7d4f;
+  --bad: #b23b3b;
+  --radius: 8px;
+  --maxw: 960px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181c;
+    --surface: #1b2026;
+    --text: #e6e9ec;
+    --muted: #9aa5af;
+    --border: #2c333a;
+    --accent: #7db7e0;
+    --accent-soft: #1f2d38;
+    --good: #6cc48f;
+    --bad: #e07a7a;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); }
+img { max-width: 100%; }
+
+.container { max-width: var(--maxw); margin: 0 auto; padding: 0 1.25rem; }
+
+header.site {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+header.site .container {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .5rem 1.5rem; padding-top: .9rem; padding-bottom: .9rem;
+}
+header.site .brand { font-weight: 700; text-decoration: none; color: var(--text); }
+header.site nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+header.site nav a { text-decoration: none; color: var(--muted); font-size: .95rem; }
+header.site nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+
+main { padding: 2rem 0 3rem; }
+footer.site { border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; padding: 1.5rem 0; }
+
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; }
+h2 { font-size: 1.35rem; margin-top: 2rem; }
+.lede { color: var(--muted); font-size: 1.1rem; margin-top: 0; }
+
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+}
+.card h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+.card p { margin: .25rem 0; color: var(--muted); font-size: .95rem; }
+a.card { text-decoration: none; color: inherit; display: block; }
+a.card:hover { border-color: var(--accent); }
+
+.tag {
+  display: inline-block; font-size: .78rem; padding: .1rem .5rem; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); margin: .15rem .25rem 0 0;
+}
+
+.button {
+  display: inline-block; background: var(--accent); color: #fff; border: 0;
+  padding: .55rem 1rem; border-radius: var(--radius); font: inherit; cursor: pointer; text-decoration: none;
+}
+.button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.button:disabled { opacity: .5; cursor: not-allowed; }
+
+.stats { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .8rem 1rem; }
+.stat .label { color: var(--muted); font-size: .85rem; }
+.stat .value { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; max-height: 420px; border: 1px solid var(--border); border-radius: var(--radius); }
+
+.timeline .item { padding-left: 1rem; border-left: 2px solid var(--border); margin-bottom: 1.25rem; }
+.timeline .when { color: var(--muted); font-size: .9rem; }
+
+.note { background: var(--accent-soft); border-radius: var(--radius); padding: .75rem 1rem; font-size: .95rem; }
+.error { color: var(--bad); }
+.ok { color: var(--good); }
+
+/* Charts: series colors are the validated categorical slots 1 and 2 */
+:root {
+  --series-1: #257de0; --series-2: #f47230;
+  --viz-grid: #e7e7e7; --viz-axis: #c2c2c2; --viz-surface: var(--surface);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --series-1: #338ced; --series-2: #e76624; --viz-grid: #303030; --viz-axis: #474747; }
+}
+figure.viz { margin: 0 0 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+figure.viz svg { width: 100%; height: auto; display: block; overflow: visible; }
+figure.viz .grid { stroke: var(--viz-grid); stroke-width: 1; }
+figure.viz .axis { stroke: var(--viz-axis); stroke-width: 1; }
+figure.viz .tick { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+figure.viz .label { fill: var(--text); font-size: 13px; }
+figure.viz .value { fill: var(--muted); font-size: 12px; }
+figure.viz .mark-1 { fill: var(--series-1); }
+figure.viz .line-1, figure.viz .line-2 { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+figure.viz .line-1 { stroke: var(--series-1); }
+figure.viz .line-2 { stroke: var(--series-2); }
+figure.viz .dot-1, figure.viz .dot-2 { stroke: var(--viz-surface); stroke-width: 2; }
+figure.viz .dot-1 { fill: var(--series-1); }
+figure.viz .dot-2 { fill: var(--series-2); }
+figure.viz .hit { fill: transparent; }
+figure.viz .hit:hover { fill: var(--text); fill-opacity: .04; }
+figure.viz g[data-tip]:hover rect { fill: var(--text); fill-opacity: .04; }
+figure.viz .legend { display: flex; gap: 1rem; font-size: .85rem; color: var(--muted); margin-bottom: .5rem; }
+figure.viz .key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: .4rem; }
+figure.viz .key-1 { background: var(--series-1); }
+figure.viz .key-2 { background: var(--series-2); }
+figure.viz details { margin-top: .5rem; font-size: .9rem; }
+figure.viz summary { cursor: pointer; color: var(--muted); }
+
+/* Print: makes the About & Resume page print as a clean resume */
+@media print {
+  header.site, footer.site, .no-print { display: none !important; }
+  :root { --bg: #fff; --text: #000; --muted: #333; }
+  main { padding: 0; }
+  a { color: #000; text-decoration: none; }
+  h2 { margin-top: 1rem; break-after: avoid; }
+  .timeline .item { break-inside: avoid; }
+}

@@ -1,0 +1,53 @@
+---
+// Repos are fetched from the GitHub API at build time, so visitors never hit
+// GitHub's rate limits. The deploy workflow rebuilds daily to keep this fresh.
+import Base from "../layouts/Base.astro";
+import { SITE } from "../config";
+
+interface Repo {
+  name: string; html_url: string; description: string | null; language: string | null;
+  stargazers_count: number; pushed_at: string; fork: boolean; archived: boolean; topics?: string[];
+}
+
+let repos: Repo[] = [];
+let problem = "";
+if (SITE.githubUser === "YOUR_GITHUB_USERNAME") {
+  problem = "Set githubUser in src/config.ts to list your repositories here.";
+} else {
+  try {
+    const headers: Record<string, string> = { Accept: "application/vnd.github+json", "User-Agent": "portfolio-site-build" };
+    if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    const res = await fetch(`https://api.github.com/users/${SITE.githubUser}/repos?per_page=100&sort=pushed`, { headers });
+    if (!res.ok) throw new Error(`GitHub API returned ${res.status}`);
+    repos = ((await res.json()) as Repo[])
+      .filter((r) => !r.fork && !r.archived)
+      .filter((r) => !SITE.githubTopic || r.topics?.includes(SITE.githubTopic));
+    if (repos.length === 0) {
+      problem = SITE.githubTopic
+        ? `No public repos have the "${SITE.githubTopic}" topic yet. Add it on GitHub, or set githubTopic to "" in src/config.ts.`
+        : "No public repositories found.";
+    }
+  } catch (e) {
+    problem = `Couldn't load repositories at build time (${(e as Error).message}).`;
+  }
+}
+const date = (s: string) => new Date(s).toLocaleDateString("en-US", { year: "numeric", month: "short" });
+---
+<Base title="Projects">
+  <h1>Projects</h1>
+  <p class="lede">Public repositories on <a href={`https://github.com/${SITE.githubUser}`}>GitHub</a>.</p>
+  {problem && <p class="note">{problem}</p>}
+  <div class="grid">
+    {repos.map((r) => (
+      <a class="card" href={r.html_url}>
+        <h3>{r.name}</h3>
+        <p>{r.description ?? "No description."}</p>
+        <p>
+          {r.language && <span class="tag">{r.language}</span>}
+          {r.stargazers_count > 0 && <span class="tag">★ {r.stargazers_count}</span>}
+          <span style="font-size:.8rem"> Updated {date(r.pushed_at)}</span>
+        </p>
+      </a>
+    ))}
+  </div>
+</Base>

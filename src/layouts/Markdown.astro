@@ -1,0 +1,10 @@
+---
+// Layout for Markdown pages: set `layout: ../layouts/Markdown.astro` in front matter.
+import Base from "./Base.astro";
+const { frontmatter } = Astro.props;
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <h1>{frontmatter.title}</h1>
+  {frontmatter.description && <p class="lede">{frontmatter.description}</p>}
+  <article><slot /></article>
+</Base>

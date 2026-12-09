@@ -1,0 +1,16 @@
+{
+  "title": "Auto Claim Probability",
+  "summary": "Predicts the chance a personal auto policy has an at-fault claim in the next year.",
+  "tags": ["classification", "gradient boosting", "personal auto"],
+  "order": 1,
+  "demo": true,
+  "problem": "Underwriters and pricing teams need a policy-level estimate of claim likelihood to set rates and flag risks for review. The model scores each policy with a probability of at least one at-fault claim in the next policy year.",
+  "data": "60,000 synthetic policies generated with a known risk structure (driver age, vehicle age, annual mileage, prior claims, region, vehicle type). Synthetic data keeps the example safe to publish. Replace it with a public dataset such as freMTPL2 for a real showcase.",
+  "approach": "A scikit-learn pipeline: one-hot encoding for categorical fields, then a gradient boosting classifier (200 trees, depth 3). The whole pipeline, encoding included, is exported to ONNX so the live demo gives exactly the same predictions as the trained model.",
+  "limitations": [
+    "Trained on synthetic data, so the effects are illustrative, not real-world estimates.",
+    "Predicts claim occurrence only, not severity or cost.",
+    "No exposure adjustment: every policy is treated as a full year."
+  ],
+  "repo": ""
+}

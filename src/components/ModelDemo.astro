@@ -1,0 +1,287 @@
+---
+// Live demo for one model: a single-record form and a JSON batch upload.
+// Everything runs in the visitor's browser with ONNX Runtime Web.
+import type { Schema } from "../lib/models";
+interface Props { slug: string; schema: Schema; }
+const { slug, schema } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const modelUrl = `${base}models/${slug}/model.onnx`;
+const sampleUrl = `${base}models/${slug}/sample.json`;
+const maxBatch = schema.max_batch ?? 10000;
+---
+<div class="demo" data-schema={JSON.stringify(schema)} data-model={modelUrl}>
+  <p class="note">The model runs in your browser. Nothing you enter or upload is sent to a server.
+    <span class="status" aria-live="polite"></span></p>
+
+  <section>
+    <h2>Single prediction</h2>
+    <form class="single">
+      <div class="fields">
+        {schema.features.map((f) => (
+          <label>
+            <span>{f.label}</span>
+            {f.type === "category" ? (
+              <select name={f.name}>
+                {f.options!.map((o) => <option value={o} selected={o === f.default}>{o}</option>)}
+              </select>
+            ) : (
+              <input type="number" name={f.name} value={f.default} min={f.min} max={f.max} step={f.step ?? "any"} required />
+            )}
+            {f.help && <small>{f.help}</small>}
+          </label>
+        ))}
+      </div>
+      <button class="button" type="submit">Predict</button>
+      <button class="button secondary" type="reset">Reset</button>
+    </form>
+    <div class="single-result" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>Batch prediction (JSON file)</h2>
+    <p>Upload a JSON file containing an array of records (or <code>{"{ \"records\": [...] }"}</code>), with the field names below. Up to {maxBatch.toLocaleString("en-US")} records.
+      <a href={sampleUrl} download>Download a sample file</a>.</p>
+    <details>
+      <summary>Field reference</summary>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Allowed values</th></tr></thead>
+        <tbody>
+          {schema.features.map((f) => (
+            <tr>
+              <td><code>{f.name}</code></td>
+              <td>{f.type}</td>
+              <td>{f.type === "category" ? f.options!.join(", ") : `${f.min ?? "−∞"} to ${f.max ?? "∞"}`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+    <label class="drop">
+      <input type="file" accept=".json,application/json" />
+      <span>Drop a .json file here, or click to choose one</span>
+    </label>
+    <div class="batch-summary" aria-live="polite"></div>
+    <div class="batch-actions" hidden>
+      <button class="button secondary" data-download="json" type="button">Download results (JSON)</button>
+      <button class="button secondary" data-download="csv" type="button">Download results (CSV)</button>
+    </div>
+    <div class="table-wrap batch-table" hidden></div>
+  </section>
+</div>
+
+<style>
+  .demo section { margin-top: 1.5rem; }
+  .fields { display: grid; gap: .9rem 1.2rem; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-bottom: 1rem; }
+  .fields label { display: flex; flex-direction: column; gap: .25rem; font-size: .92rem; }
+  .fields small { color: var(--muted); font-size: .8rem; }
+  input[type="number"], select {
+    font: inherit; padding: .45rem .55rem; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface); color: var(--text);
+  }
+  .single-result { margin-top: 1rem; }
+  .drop {
+    display: block; border: 2px dashed var(--border); border-radius: var(--radius); padding: 1.5rem;
+    text-align: center; color: var(--muted); cursor: pointer; margin: 1rem 0;
+  }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop input { display: none; }
+  .batch-actions { margin: .75rem 0; }
+  .status { display: block; margin-top: .25rem; font-size: .85rem; color: var(--muted); }
+</style>
+
+<style is:global>
+  .meter { height: 10px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; margin: .4rem 0; max-width: 420px; }
+  .meter > div { height: 100%; background: var(--series-1); border-radius: 999px; }
+  .result-value { font-size: 2rem; font-weight: 600; }
+</style>
+
+<script>
+  import * as ort from "onnxruntime-web/wasm";
+
+  type Field = { name: string; label: string; type: "number" | "category"; min?: number; max?: number; options?: string[] };
+  type Schema = {
+    features: Field[];
+    output: { label: string; kind: "probability" | "value"; output_name: string; class_index?: number; base_rate?: number };
+    max_batch?: number;
+  };
+  type Row = Record<string, unknown>;
+
+  for (const root of document.querySelectorAll<HTMLElement>(".demo")) setup(root);
+
+  function setup(root: HTMLElement) {
+    const schema: Schema = JSON.parse(root.dataset.schema!);
+    const status = root.querySelector<HTMLElement>(".status")!;
+    const maxBatch = schema.max_batch ?? 10000;
+
+    // GitHub Pages can't send the headers multi-threading needs, so use one thread.
+    // The .wasm runtime file is bundled and fingerprinted by Vite at build time.
+    ort.env.wasm.numThreads = 1;
+
+    let sessionPromise: Promise<ort.InferenceSession> | null = null;
+    function session() {
+      if (!sessionPromise) {
+        status.textContent = "Loading model…";
+        sessionPromise = ort.InferenceSession.create(root.dataset.model!).then(
+          (s) => { status.textContent = "Model loaded."; return s; },
+          (e) => { status.textContent = `Could not load the model: ${e.message ?? e}`; sessionPromise = null; throw e; },
+        );
+      }
+      return sessionPromise;
+    }
+    // Start loading in the background so the first prediction is quick.
+    session().catch(() => {});
+
+    // ---------- validation ----------
+    function validate(rec: unknown): { clean?: Row; errors: string[] } {
+      if (typeof rec !== "object" || rec === null || Array.isArray(rec)) return { errors: ["record is not an object"] };
+      const r = rec as Row, clean: Row = {}, errors: string[] = [];
+      for (const f of schema.features) {
+        const v = r[f.name];
+        if (v === undefined || v === null || v === "") { errors.push(`${f.name} missing`); continue; }
+        if (f.type === "number") {
+          const n = typeof v === "number" ? v : Number(v);
+          if (!Number.isFinite(n)) errors.push(`${f.name} is not a number`);
+          else if (f.min !== undefined && n < f.min) errors.push(`${f.name} below ${f.min}`);
+          else if (f.max !== undefined && n > f.max) errors.push(`${f.name} above ${f.max}`);
+          else clean[f.name] = n;
+        } else {
+          const s = String(v);
+          if (!f.options!.includes(s)) errors.push(`${f.name} must be one of: ${f.options!.join(", ")}`);
+          else clean[f.name] = s;
+        }
+      }
+      return errors.length ? { errors } : { clean, errors };
+    }
+
+    // ---------- inference ----------
+    async function predict(rows: Row[]): Promise<number[]> {
+      const s = await session();
+      const n = rows.length;
+      const feeds: Record<string, ort.Tensor> = {};
+      for (const f of schema.features) {
+        feeds[f.name] = f.type === "number"
+          ? new ort.Tensor("float32", Float32Array.from(rows, (r) => r[f.name] as number), [n, 1])
+          : new ort.Tensor("string", rows.map((r) => r[f.name] as string), [n, 1]);
+      }
+      const out = await s.run(feeds, [schema.output.output_name]);
+      const data = out[schema.output.output_name].data as Float32Array;
+      if (schema.output.kind === "probability") {
+        const k = data.length / n, idx = schema.output.class_index ?? 1;
+        return Array.from({ length: n }, (_, i) => data[i * k + idx]);
+      }
+      return Array.from(data);
+    }
+
+    const fmt = (v: number) => schema.output.kind === "probability" ? `${(v * 100).toFixed(1)}%` : v.toFixed(3);
+
+    // ---------- single record ----------
+    const form = root.querySelector<HTMLFormElement>("form.single")!;
+    const single = root.querySelector<HTMLElement>(".single-result")!;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rec: Row = Object.fromEntries(new FormData(form));
+      const { clean, errors } = validate(rec);
+      if (!clean) { single.innerHTML = `<p class="error">${errors.map(esc).join("<br>")}</p>`; return; }
+      single.textContent = "Scoring…";
+      try {
+        const [p] = await predict([clean]);
+        const baseRate = schema.output.base_rate;
+        const ratio = baseRate ? p / baseRate : undefined;
+        single.innerHTML =
+          `<div>${esc(schema.output.label)}</div><div class="result-value">${fmt(p)}</div>` +
+          (schema.output.kind === "probability" ? `<div class="meter"><div style="width:${Math.min(100, p * 100)}%"></div></div>` : "") +
+          (ratio ? `<p>${ratio.toFixed(1)}× the portfolio average of ${fmt(baseRate!)}.</p>` : "");
+      } catch (err) {
+        single.innerHTML = `<p class="error">Prediction failed: ${esc(String((err as Error).message ?? err))}</p>`;
+      }
+    });
+
+    // ---------- batch ----------
+    const drop = root.querySelector<HTMLLabelElement>(".drop")!;
+    const fileInput = drop.querySelector<HTMLInputElement>("input")!;
+    const summary = root.querySelector<HTMLElement>(".batch-summary")!;
+    const actions = root.querySelector<HTMLElement>(".batch-actions")!;
+    const tableWrap = root.querySelector<HTMLElement>(".batch-table")!;
+    let results: Row[] = [];
+
+    fileInput.addEventListener("change", () => fileInput.files?.[0] && handleFile(fileInput.files[0]));
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault(); drop.classList.remove("over");
+      const f = e.dataTransfer?.files[0]; if (f) handleFile(f);
+    });
+
+    async function handleFile(file: File) {
+      actions.hidden = true; tableWrap.hidden = true; results = [];
+      let parsed: unknown;
+      try { parsed = JSON.parse(await file.text()); }
+      catch (e) { summary.innerHTML = `<p class="error">${esc(file.name)} is not valid JSON: ${esc((e as Error).message)}</p>`; return; }
+      const records = Array.isArray(parsed) ? parsed : (parsed as { records?: unknown })?.records;
+      if (!Array.isArray(records)) { summary.innerHTML = `<p class="error">Expected an array of records, or an object with a "records" array.</p>`; return; }
+      if (records.length === 0) { summary.innerHTML = `<p class="error">The file has no records.</p>`; return; }
+      if (records.length > maxBatch) { summary.innerHTML = `<p class="error">${records.length.toLocaleString()} records is over the limit of ${maxBatch.toLocaleString()}.</p>`; return; }
+
+      const checked = records.map((r) => validate(r));
+      const valid = checked.flatMap((c, i) => (c.clean ? [{ i, row: c.clean }] : []));
+      summary.textContent = `Scoring ${valid.length.toLocaleString()} records…`;
+      let preds: number[] = [];
+      try { if (valid.length) preds = await predict(valid.map((v) => v.row)); }
+      catch (err) { summary.innerHTML = `<p class="error">Prediction failed: ${esc(String((err as Error).message ?? err))}</p>`; return; }
+
+      const predByIndex = new Map(valid.map((v, k) => [v.i, preds[k]]));
+      results = records.map((r, i) => ({
+        row: i + 1,
+        ...(typeof r === "object" && r !== null && !Array.isArray(r) ? r : {}),
+        prediction: predByIndex.get(i) ?? null,
+        error: checked[i].errors.join("; ") || null,
+      }));
+      const bad = records.length - valid.length;
+      summary.innerHTML =
+        `<p><span class="ok">${valid.length.toLocaleString()} scored</span>` +
+        (bad ? ` · <span class="error">${bad.toLocaleString()} with errors</span>` : "") +
+        ` · from ${esc(file.name)}</p>`;
+      renderTable();
+      actions.hidden = false;
+    }
+
+    function renderTable() {
+      const cols = ["row", ...schema.features.map((f) => f.name), "prediction", "error"];
+      const shown = results.slice(0, 500);
+      const numeric = new Set(["row", "prediction", ...schema.features.filter((f) => f.type === "number").map((f) => f.name)]);
+      tableWrap.innerHTML =
+        `<table><thead><tr>${cols.map((c) => `<th class="${numeric.has(c) ? "num" : ""}">${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
+        shown.map((r) => `<tr>${cols.map((c) => {
+          const v = r[c];
+          const text = c === "prediction" && typeof v === "number" ? fmt(v) : v == null ? "" : String(v);
+          return `<td class="${numeric.has(c) ? "num" : ""}${c === "error" && v ? " error" : ""}">${esc(text)}</td>`;
+        }).join("")}</tr>`).join("") +
+        `</tbody></table>` +
+        (results.length > shown.length ? `<p class="note">Showing the first 500 rows. Download for all ${results.length.toLocaleString()}.</p>` : "");
+      tableWrap.hidden = false;
+    }
+
+    actions.addEventListener("click", (e) => {
+      const kind = (e.target as HTMLElement).dataset.download;
+      if (!kind || !results.length) return;
+      const body = kind === "json" ? JSON.stringify(results, null, 2) : toCsv(results);
+      const blob = new Blob([body], { type: kind === "json" ? "application/json" : "text/csv" });
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `predictions.${kind}` });
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  }
+
+  function toCsv(rows: Row[]) {
+    const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+    const cell = (v: unknown) => {
+      const s = v == null ? "" : String(v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    return [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
+  }
+
+  function esc(s: string) {
+    return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  }
+</script>

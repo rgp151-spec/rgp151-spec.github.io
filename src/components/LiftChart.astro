@@ -1,0 +1,77 @@
+---
+// Lift chart: actual vs predicted rate by predicted-risk decile.
+// Two series -> legend always present, plus direct labels at the line ends.
+// Hover a decile column for both values; table view below.
+import Tooltip from "./Tooltip.astro";
+interface Props {
+  data: { decile: number; actual: number; predicted: number }[];
+  valueLabel?: string;
+}
+const { data, valueLabel = "Rate" } = Astro.props;
+const rows = [...data].sort((a, b) => a.decile - b.decile);
+
+const W = 640, H = 300, m = { l: 52, r: 92, t: 14, b: 40 };
+const pw = W - m.l - m.r, ph = H - m.t - m.b;
+const rawMax = Math.max(...rows.flatMap((r) => [r.actual, r.predicted]));
+// Clean tick step.
+const mag = 10 ** Math.floor(Math.log10(rawMax / 4));
+const step = [1, 2, 2.5, 5, 10].map((s) => s * mag).find((s) => rawMax / s <= 5)!;
+const yMax = Math.ceil(rawMax / step) * step;
+const ticks = Array.from({ length: Math.round(yMax / step) + 1 }, (_, i) => i * step);
+
+const x = (i: number) => m.l + (rows.length === 1 ? pw / 2 : (i / (rows.length - 1)) * pw);
+const y = (v: number) => m.t + ph - (v / yMax) * ph;
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+const line = (key: "actual" | "predicted") => rows.map((r, i) => `${i ? "L" : "M"}${x(i)},${y(r[key])}`).join(" ");
+const last = rows.length - 1;
+const colW = rows.length > 1 ? pw / (rows.length - 1) : pw;
+
+// Keep end labels apart without detaching them: if they'd collide, label only via legend.
+const ya = y(rows[last].actual), yp = y(rows[last].predicted);
+const endLabels = Math.abs(ya - yp) >= 14;
+---
+<Tooltip />
+<figure class="viz">
+  <div class="legend">
+    <span><i class="key key-1"></i>Actual</span>
+    <span><i class="key key-2"></i>Predicted</span>
+  </div>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Lift chart: actual vs predicted ${valueLabel.toLowerCase()} by decile`}>
+    {ticks.map((t) => (
+      <g>
+        <line x1={m.l} x2={m.l + pw} y1={y(t)} y2={y(t)} class={t === 0 ? "axis" : "grid"} />
+        <text x={m.l - 8} y={y(t)} class="tick" text-anchor="end" dominant-baseline="middle">{pct(t)}</text>
+      </g>
+    ))}
+    {rows.map((r, i) => (
+      <text x={x(i)} y={m.t + ph + 18} class="tick" text-anchor="middle">{r.decile}</text>
+    ))}
+    <text x={m.l + pw / 2} y={H - 4} class="tick" text-anchor="middle">Predicted-risk decile (1 = lowest)</text>
+
+    <path d={line("predicted")} class="line-2" />
+    <path d={line("actual")} class="line-1" />
+    {rows.map((r, i) => <circle cx={x(i)} cy={y(r.predicted)} r="4" class="dot-2" />)}
+    {rows.map((r, i) => <circle cx={x(i)} cy={y(r.actual)} r="4" class="dot-1" />)}
+
+    {endLabels && (
+      <>
+        <text x={x(last) + 10} y={ya} class="value" dominant-baseline="middle">Actual {pct(rows[last].actual)}</text>
+        <text x={x(last) + 10} y={yp} class="value" dominant-baseline="middle">Predicted {pct(rows[last].predicted)}</text>
+      </>
+    )}
+
+    {rows.map((r, i) => (
+      <rect
+        x={x(i) - colW / 2} y={m.t} width={colW} height={ph} class="hit" tabindex="0"
+        data-tip={`Decile ${r.decile}\nActual: ${pct(r.actual)}\nPredicted: ${pct(r.predicted)}`}
+      />
+    ))}
+  </svg>
+  <details>
+    <summary>Show as table</summary>
+    <table>
+      <thead><tr><th>Decile</th><th class="num">Actual {valueLabel.toLowerCase()}</th><th class="num">Predicted {valueLabel.toLowerCase()}</th></tr></thead>
+      <tbody>{rows.map((r) => <tr><td>{r.decile}</td><td class="num">{pct(r.actual)}</td><td class="num">{pct(r.predicted)}</td></tr>)}</tbody>
+    </table>
+  </details>
+</figure>

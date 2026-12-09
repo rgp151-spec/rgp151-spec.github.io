@@ -1,0 +1,70 @@
+---
+// One page per model: problem → data → approach → metrics → limitations → repo.
+import Base from "../../layouts/Base.astro";
+import ImportanceChart from "../../components/ImportanceChart.astro";
+import LiftChart from "../../components/LiftChart.astro";
+import { listModels, getMetrics, formatMetric, type ModelCard } from "../../lib/models";
+
+export function getStaticPaths() {
+  return listModels().map((m) => ({ params: { slug: m.slug }, props: { model: m } }));
+}
+const { model } = Astro.props as { model: ModelCard };
+const metrics = getMetrics(model.slug);
+const base = import.meta.env.BASE_URL;
+---
+<Base title={model.title} description={model.summary}>
+  <p><a href={base + "models/"}>← All models</a></p>
+  <h1>{model.title}</h1>
+  <p class="lede">{model.summary}</p>
+  <div>{model.tags.map((t) => <span class="tag">{t}</span>)}</div>
+  {model.demo && <p><a class="button" href={`${base}demos/${model.slug}/`}>Try it live</a></p>}
+
+  <h2>Problem</h2>
+  <p>{model.problem}</p>
+
+  <h2>Data</h2>
+  <p>{model.data}</p>
+
+  <h2>Approach</h2>
+  <p>{model.approach}</p>
+
+  <h2>Performance (test set)</h2>
+  {!metrics && <p class="note">No <code>metrics.json</code> yet. Run the training script to generate it.</p>}
+  {metrics && (
+    <>
+      <div class="stats">
+        {metrics.headline.map((h) => (
+          <div class="stat" title={h.note}>
+            <div class="label">{h.label}</div>
+            <div class="value">{formatMetric(h.value, h.format)}</div>
+          </div>
+        ))}
+      </div>
+      {(metrics.n_train || metrics.trained_at) && (
+        <p class="lede" style="font-size:.9rem;margin-top:.5rem">
+          {metrics.n_train && `Trained on ${metrics.n_train.toLocaleString("en-US")} rows, tested on ${metrics.n_test?.toLocaleString("en-US")}. `}
+          {metrics.trained_at && `Generated ${metrics.trained_at}.`}
+        </p>
+      )}
+      {metrics.lift && (
+        <>
+          <h3>Lift by decile</h3>
+          <p>Test records sorted by predicted risk and split into ten equal groups. A good model separates the groups, and predicted rates track actual rates.</p>
+          <LiftChart data={metrics.lift} valueLabel={metrics.lift_label} />
+        </>
+      )}
+      {metrics.feature_importance && (
+        <>
+          <h3>Feature importance</h3>
+          <p>Permutation importance: how much test performance drops when each feature is shuffled.</p>
+          <ImportanceChart data={metrics.feature_importance} />
+        </>
+      )}
+    </>
+  )}
+
+  <h2>Limitations</h2>
+  <ul>{model.limitations.map((l) => <li>{l}</li>)}</ul>
+
+  {model.repo && <p><a href={model.repo}>Source code on GitHub →</a></p>}
+</Base>

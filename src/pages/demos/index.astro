@@ -1,0 +1,19 @@
+---
+import Base from "../../layouts/Base.astro";
+import { listModels, hasOnnx } from "../../lib/models";
+const base = import.meta.env.BASE_URL;
+const demos = listModels().filter((m) => m.demo && hasOnnx(m.slug));
+---
+<Base title="Live Demos">
+  <h1>Live demos</h1>
+  <p class="lede">Score one record with a form, or upload a JSON file to score a batch. The models run entirely in your browser.</p>
+  {demos.length === 0 && <p class="note">No demo models yet. Run the training script to create one.</p>}
+  <div class="grid">
+    {demos.map((m) => (
+      <a class="card" href={`${base}demos/${m.slug}/`}>
+        <h3>{m.title}</h3>
+        <p>{m.summary}</p>
+      </a>
+    ))}
+  </div>
+</Base>

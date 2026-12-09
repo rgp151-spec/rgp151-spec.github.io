@@ -1,0 +1,51 @@
+---
+import "../styles/global.css";
+import { SITE, NAV } from "../config";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = SITE.tagline } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.title}`;
+
+// Highlight the current section in the nav.
+const path = Astro.url.pathname.replace(base, "");
+const isCurrent = (href: string) =>
+  href === "" ? path === "" || path === "/" : path.startsWith(href);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <header class="site">
+      <div class="container">
+        <a class="brand" href={base}>{SITE.name}</a>
+        <nav aria-label="Main">
+          {NAV.map((n) => (
+            <a href={base + n.href} aria-current={isCurrent(n.href) ? "page" : undefined}>{n.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="container">
+        <slot />
+      </div>
+    </main>
+    <footer class="site">
+      <div class="container">
+        © {new Date().getFullYear()} {SITE.name} ·
+        <a href={`https://github.com/${SITE.githubUser}`}>GitHub</a> ·
+        <a href={SITE.linkedin}>LinkedIn</a> ·
+        <a href={`mailto:${SITE.email}`}>Email</a>
+      </div>
+    </footer>
+  </body>
+</html>

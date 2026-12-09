@@ -1,0 +1,46 @@
+---
+// Horizontal bar chart of feature importance. Single series: no legend,
+// the heading names it. Value at each bar tip; tooltip on hover; table view below.
+import Tooltip from "./Tooltip.astro";
+interface Props { data: { feature: string; importance: number }[]; }
+const rows = [...Astro.props.data].sort((a, b) => b.importance - a.importance).slice(0, 12);
+const max = Math.max(...rows.map((r) => r.importance), 1e-9);
+
+const W = 640, labelW = 170, valueW = 56, rowH = 30, barH = 18, top = 6;
+const plotW = W - labelW - valueW;
+const H = top + rows.length * rowH + 4;
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+const total = rows.reduce((s, r) => s + r.importance, 0) || 1;
+
+// Bar path: square at the baseline (left), 4px rounded data-end (right).
+function bar(x: number, y: number, w: number, h: number) {
+  const r = Math.min(4, w / 2, h / 2);
+  return `M${x},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} H${x} Z`;
+}
+---
+<Tooltip />
+<figure class="viz">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Feature importance, largest first">
+    <line x1={labelW} x2={labelW} y1={0} y2={H} class="axis" />
+    {rows.map((r, i) => {
+      const y = top + i * rowH + (rowH - barH) / 2;
+      const w = Math.max(1, (r.importance / max) * plotW);
+      const share = pct(r.importance / total);
+      return (
+        <g tabindex="0" data-tip={`${r.feature}\nImportance: ${r.importance.toFixed(4)}\nShare of total: ${share}`}>
+          <rect x={0} y={top + i * rowH} width={W} height={rowH} fill="transparent" />
+          <text x={labelW - 10} y={y + barH / 2} class="label" text-anchor="end" dominant-baseline="middle">{r.feature}</text>
+          <path d={bar(labelW, y, w, barH)} class="mark-1" />
+          <text x={labelW + w + 6} y={y + barH / 2} class="value" dominant-baseline="middle">{share}</text>
+        </g>
+      );
+    })}
+  </svg>
+  <details>
+    <summary>Show as table</summary>
+    <table>
+      <thead><tr><th>Feature</th><th class="num">Importance</th><th class="num">Share</th></tr></thead>
+      <tbody>{rows.map((r) => <tr><td>{r.feature}</td><td class="num">{r.importance.toFixed(4)}</td><td class="num">{pct(r.importance / total)}</td></tr>)}</tbody>
+    </table>
+  </details>
+</figure>

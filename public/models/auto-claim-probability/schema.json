@@ -1,0 +1,75 @@
+{
+  "features": [
+    {
+      "name": "driver_age",
+      "label": "Driver age",
+      "type": "number",
+      "min": 18,
+      "max": 90,
+      "step": 1,
+      "default": 35,
+      "help": "Years"
+    },
+    {
+      "name": "vehicle_age",
+      "label": "Vehicle age",
+      "type": "number",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 5,
+      "help": "Years since manufacture"
+    },
+    {
+      "name": "annual_mileage",
+      "label": "Annual mileage",
+      "type": "number",
+      "min": 1000,
+      "max": 50000,
+      "step": 500,
+      "default": 12000,
+      "help": "Miles per year"
+    },
+    {
+      "name": "prior_claims",
+      "label": "Prior claims (3 yrs)",
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 0,
+      "help": "At-fault claims in the last 3 years"
+    },
+    {
+      "name": "region",
+      "label": "Region",
+      "type": "category",
+      "options": [
+        "Urban",
+        "Suburban",
+        "Rural"
+      ],
+      "default": "Suburban"
+    },
+    {
+      "name": "vehicle_type",
+      "label": "Vehicle type",
+      "type": "category",
+      "options": [
+        "Sedan",
+        "SUV",
+        "Truck",
+        "Sports"
+      ],
+      "default": "Sedan"
+    }
+  ],
+  "output": {
+    "label": "Probability of a claim in the next policy year",
+    "kind": "probability",
+    "output_name": "probabilities",
+    "class_index": 1,
+    "base_rate": 0.13571111111111112
+  },
+  "max_batch": 10000
+}
