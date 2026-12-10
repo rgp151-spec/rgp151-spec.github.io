@@ -2,23 +2,23 @@
 // Edit this file first. Everything personal lives here.
 // ---------------------------------------------------------------
 export const SITE = {
-  name: "Your Name",
+  name: "Geoff Price",
   title: "Insurance Data Scientist",
   tagline:
-    "I build pricing, claims and risk models that actuaries can explain and underwriters can use.",
+    "Innovative predictive solutions.",
   location: "City, State",
-  email: "you@example.com",
-  linkedin: "https://www.linkedin.com/in/your-profile",
+  email: "rgp151@gmail.com",
+  linkedin: "https://www.linkedin.com/in/geoff-price-74161a13a/",
 
   // Your GitHub username. Used for the Projects page and repo links.
-  githubUser: "YOUR_GITHUB_USERNAME",
+  githubUser: "rgp151-spec",
 
   // Only repos with this GitHub topic are shown on the Projects page.
   // Set to "" to show all public, non-fork repos.
   githubTopic: "portfolio",
 
   // Optional downloadable resume, placed in public/ (e.g. public/resume.pdf).
-  resumePdf: "",
+  resumePdf: "public/Resume_DataScience.pdf",
 };
 
 export const NAV = [

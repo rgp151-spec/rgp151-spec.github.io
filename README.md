@@ -1,7 +1,5 @@
 # Portfolio site
 
-Test change.
-
 A static portfolio and resume site built with [Astro](https://astro.build) and hosted free on GitHub Pages. The live model demos run in the visitor's browser with [ONNX Runtime Web](https://onnxruntime.ai/), so no server is needed.
 
 See `portfolio-site-recommendations.md` for the reasoning behind this setup.
