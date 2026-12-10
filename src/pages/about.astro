@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { SITE } from "../config";
-import { summary, experience, education, certifications, skills } from "../data/resume";
+import { summary, overview, experience, education, certifications, skills } from "../data/resume";
 const base = import.meta.env.BASE_URL;
 ---
 <Base title="About & Resume">
@@ -16,13 +16,17 @@ const base = import.meta.env.BASE_URL;
   <h2>Summary</h2>
   <p>{summary}</p>
 
+  <h2>Professional overview</h2>
+  {overview.map((para) => <p>{para}</p>)}
+
   <h2>Experience</h2>
   <div class="timeline">
     {experience.map((job) => (
       <div class="item">
         <strong>{job.role}</strong>, {job.org}
         <div class="when">{job.when}</div>
-        <ul>{job.points.map((p) => <li>{p}</li>)}</ul>
+        {job.points && job.points.length > 0 && <ul>{job.points.map((p) => <li>{p}</li>)}</ul>}
+        {job.tools && <p><strong>Primary tools:</strong> {job.tools}</p>}
       </div>
     ))}
   </div>
@@ -34,7 +38,7 @@ const base = import.meta.env.BASE_URL;
 
   <h2>Education</h2>
   <ul>
-    {education.map((e) => <li><strong>{e.degree}</strong>, {e.school} ({e.when})</li>)}
+    {education.map((e) => <li><strong>{e.degree}</strong>, {e.school}{e.when && ` (${e.when})`}</li>)}
   </ul>
 
   <h2>Certifications</h2>

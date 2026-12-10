@@ -6,7 +6,7 @@ export const SITE = {
   title: "Insurance Data Scientist",
   tagline:
     "Innovative predictive solutions.",
-  location: "City, State",
+  location: "Denver, CO",
   email: "rgp151@gmail.com",
   linkedin: "https://www.linkedin.com/in/geoff-price-74161a13a/",
 
@@ -18,15 +18,16 @@ export const SITE = {
   githubTopic: "portfolio",
 
   // Optional downloadable resume, placed in public/ (e.g. public/resume.pdf).
-  resumePdf: "public/Resume_DataScience.pdf",
+  resumePdf: "Resume_DataScience.pdf",
 };
 
 export const NAV = [
   { href: "", label: "Home" },
   { href: "about/", label: "About & Resume" },
-  { href: "insurance/", label: "Insurance" },
-  { href: "data-science/", label: "Data Science" },
-  { href: "models/", label: "Models" },
-  { href: "demos/", label: "Live Demos" },
+  // Hidden for now:
+  // { href: "insurance/", label: "Insurance" },
+  // { href: "data-science/", label: "Data Science" },
+  // { href: "models/", label: "Models" },
+  // { href: "demos/", label: "Live Demos" },
   { href: "projects/", label: "Projects" },
 ];

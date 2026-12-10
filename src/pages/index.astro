@@ -10,14 +10,18 @@ const models = listModels();
   <p class="lede">{SITE.title}. {SITE.tagline}</p>
   <p>
     <a class="button" href={base + "about/"}>Resume</a>
+    {/* Hidden for now:
     <a class="button secondary" href={base + "demos/"}>Try a live model</a>
+    */}
   </p>
 
   <h2>Explore</h2>
   <div class="grid">
+    {/* Hidden for now:
     <a class="card" href={base + "insurance/"}><h3>Insurance expertise</h3><p>Pricing, claims, reserving and regulation.</p></a>
     <a class="card" href={base + "data-science/"}><h3>Data science</h3><p>Methods, tooling and how I work.</p></a>
     <a class="card" href={base + "models/"}><h3>Models</h3><p>{models.length} model{models.length === 1 ? "" : "s"} with performance metrics.</p></a>
+    */}
     <a class="card" href={base + "projects/"}><h3>Projects</h3><p>My public repositories on GitHub.</p></a>
   </div>
 </Base>
