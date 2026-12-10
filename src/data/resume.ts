@@ -68,7 +68,7 @@ export const experience: Job[] = [
 ];
 
 export const education: { degree: string; school: string; when?: string }[] = [
-  { degree: "Applied AI and Data Science Program (16 CEUs)", school: "MIT", when: "currently enrolled" },
+  { degree: "Applied AI and Data Science Program (16 CEUs)", school: "MIT" },
   { degree: "Executive Project Management Program (105 hours)", school: "Florida Atlantic University" },
   { degree: "B.S., Biology, minor in Chemistry", school: "University of Arkansas at Little Rock" },
 ];
