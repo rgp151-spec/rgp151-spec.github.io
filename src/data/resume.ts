@@ -22,7 +22,7 @@ export const experience: Job[] = [
     when: "June 2026 – present",
     points: [
       "Consulting with Omaha National Insurance to guide them in the development and implementation of their first predictive model for Worker’s Compensation pricing. The project uses a combination of Python and DataRobot.",
-      "Consulting with Insurity on improvements to their data intake processes, as well as data quality assessments.",
+      "Consulting with Insurity on improvements to their data intake processes, as well as a risk model for Commercial Auto.",
     ],
   },
   {
