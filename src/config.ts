@@ -3,9 +3,9 @@
 // ---------------------------------------------------------------
 export const SITE = {
   name: "Geoff Price",
-  title: "Insurance Data Scientist",
+  title: "",
   tagline:
-    "Innovative predictive solutions.",
+    "Data scientist and engineer with extensive experience in the development of predictive models for commercial insurance, eager to lead the development of market-leading predictive systems.",
   location: "Denver, CO",
   email: "rgp151@gmail.com",
   linkedin: "https://www.linkedin.com/in/geoff-price-74161a13a/",
