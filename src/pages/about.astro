@@ -1,11 +1,18 @@
 ---
 import Base from "../layouts/Base.astro";
+import NameHeading from "../components/NameHeading.astro";
 import { SITE } from "../config";
 import { summary, overview, experience, education, certifications, skills } from "../data/resume";
 const base = import.meta.env.BASE_URL;
+
+// Roles with details get full entries; the rest are listed compactly under "Earlier roles".
+const mainRoles = experience.filter((j) => j.points?.length);
+const earlierRoles = experience.filter((j) => !j.points?.length);
+// Certifications with a matching badge link to that badge's page.
+const certs = certifications.map((c) => ({ ...c, url: SITE.badges.find((b) => b.key === c.badge)?.url }));
 ---
 <Base title="About & Resume">
-  <h1>{SITE.name}</h1>
+  <NameHeading />
   <p class="lede">{[SITE.title, SITE.location].filter(Boolean).map((part) => `${part} · `)}<a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
 
   {SITE.resumePdf && (
@@ -21,27 +28,61 @@ const base = import.meta.env.BASE_URL;
   {overview.map((para) => <p>{para}</p>)}
 
   <h2>Experience</h2>
-  <div class="timeline">
-    {experience.map((job) => (
-      <div class="item">
-        <strong>{job.role}</strong>, {job.org}
-        <div class="when">{job.when}</div>
-        {job.points && job.points.length > 0 && <ul>{job.points.map((p) => <li>{p}</li>)}</ul>}
-        {job.tools && <p><strong>Primary tools:</strong> {job.tools}</p>}
+  <div class="roles">
+    {mainRoles.map((job) => (
+      <section class="role">
+        <div class="role-head">
+          <div>
+            <h3>{job.role}</h3>
+            <p class="org">{job.org}</p>
+          </div>
+          <p class="dates">{job.when}</p>
+        </div>
+        <ul>{job.points!.map((p) => <li>{p}</li>)}</ul>
+        {job.tools && (
+          <p class="tools"><span class="tools-label">Primary tools</span>{job.tools.split(/,\s*/).map((t) => <span class="tag">{t}</span>)}</p>
+        )}
+      </section>
+    ))}
+  </div>
+
+  {earlierRoles.length > 0 && (
+    <>
+      <h3 class="subhead">Earlier roles</h3>
+      <ul class="dated-list">
+        {earlierRoles.map((job) => (
+          <li><span><strong>{job.role}</strong>, {job.org}</span><span class="dates">{job.when}</span></li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  <h2>Skills</h2>
+  <div class="skills">
+    {Object.entries(skills).map(([group, items]) => (
+      <div class="skill-group">
+        <p class="skill-label">{group}</p>
+        <p>{items.map((s) => <span class="tag">{s}</span>)}</p>
       </div>
     ))}
   </div>
 
-  <h2>Skills</h2>
-  {Object.entries(skills).map(([group, items]) => (
-    <p><strong>{group}:</strong> {items.join(" · ")}</p>
-  ))}
-
   <h2>Education</h2>
-  <ul>
-    {education.map((e) => <li><strong>{e.degree}</strong>, {e.school}{e.when && ` (${e.when})`}</li>)}
+  <ul class="dated-list">
+    {education.map((e) => (
+      <li><span><strong>{e.degree}</strong>, {e.school}</span>{e.when && <span class="dates">{e.when}</span>}</li>
+    ))}
   </ul>
 
   <h2>Certifications</h2>
-  <ul>{certifications.map((c) => <li>{c}</li>)}</ul>
+  <ul class="dated-list">
+    {certs.map((c) => (
+      <li>
+        <span>
+          {c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a> : c.name}{c.detail && `, ${c.detail}`}
+        </span>
+        <span class="dates">{c.year}</span>
+      </li>
+    ))}
+  </ul>
 </Base>

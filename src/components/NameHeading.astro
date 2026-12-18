@@ -1,0 +1,11 @@
+---
+// Your name as the page heading, optionally with the certification badge to its right.
+import CertBadge from "./CertBadge.astro";
+import { SITE } from "../config";
+
+const { badge = true } = Astro.props as { badge?: boolean };
+---
+<div class="name-heading">
+  <h1>{SITE.name}</h1>
+  {badge && <CertBadge />}
+</div>

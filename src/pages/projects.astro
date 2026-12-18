@@ -35,11 +35,11 @@ const date = (s: string) => new Date(s).toLocaleDateString("en-US", { year: "num
 ---
 <Base title="Projects">
   <h1>Projects</h1>
-  <p class="lede">Public repositories on <a href={`https://github.com/${SITE.githubUser}`}>GitHub</a>.</p>
+  <p class="lede">Public repositories on <a href={`https://github.com/${SITE.githubUser}`} target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
   {problem && <p class="note">{problem}</p>}
   <div class="grid">
     {repos.map((r) => (
-      <a class="card" href={r.html_url}>
+      <a class="card" href={r.html_url} target="_blank" rel="noopener noreferrer">
         <h3>{r.name}</h3>
         <p>{r.description ?? "No description."}</p>
         <p>

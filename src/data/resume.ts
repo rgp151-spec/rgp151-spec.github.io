@@ -74,12 +74,16 @@ export const education: { degree: string; school: string; when?: string }[] = [
   { degree: "B.S., Biology, minor in Chemistry", school: "University of Arkansas at Little Rock" },
 ];
 
-export const certifications = [
-  "Applied AI and Data Science (MIT), winner of course hackathon, 2026",
-  "Microsoft Certified IT Professional: Database Developer 2008 (MCITP), 2012",
-  "Project Management Professional (PMP), 2006",
-  "Executive Certificate in Project Management (FAU), 2006",
-  "IEEE Certified Software Development Professional (CSDP), 2004",
+// `badge` links the certification name to the same page as that badge in
+// src/config.ts (SITE.badges, matched by key).
+export type Certification = { name: string; detail?: string; year: string; badge?: string };
+
+export const certifications: Certification[] = [
+  { name: "Applied AI and Data Science (MIT)", detail: "winner of course hackathon", year: "2026", badge: "mit" },
+  { name: "Microsoft Certified IT Professional: Database Developer 2008 (MCITP)", year: "2012", badge: "microsoft" },
+  { name: "Project Management Professional (PMP)", year: "2006" },
+  { name: "Executive Certificate in Project Management (FAU)", year: "2006" },
+  { name: "IEEE Certified Software Development Professional (CSDP)", year: "2004" },
 ];
 
 export const skills = {

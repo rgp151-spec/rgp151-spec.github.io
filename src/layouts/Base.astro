@@ -1,4 +1,6 @@
 ---
+import "@fontsource-variable/inter";
+import "@fontsource-variable/source-serif-4";
 import "../styles/global.css";
 import { SITE, NAV } from "../config";
 
@@ -8,7 +10,11 @@ interface Props {
 }
 const { title, description = SITE.tagline } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.title}`;
+const pageTitle = title ? `${title} | ${SITE.name}` : [SITE.name, SITE.title].filter(Boolean).join(": ");
+
+// Link previews (LinkedIn, Slack, email) need absolute URLs.
+const pageUrl = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(`${base}og-image.png`, Astro.site);
 
 // Highlight the current section in the nav.
 const path = Astro.url.pathname.replace(base, "");
@@ -22,11 +28,25 @@ const isCurrent = (href: string) =>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{pageTitle}</title>
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${base}favicon-32.png`} type="image/png" sizes="32x32" />
+    <link rel="icon" href={`${base}favicon.ico`} sizes="any" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name}: ${SITE.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <header class="site">
       <div class="container">
-        <a class="brand" href={base}>{SITE.name}</a>
         <nav aria-label="Main">
           {NAV.map((n) => (
             <a href={base + n.href} aria-current={isCurrent(n.href) ? "page" : undefined}>{n.label}</a>
@@ -35,6 +55,7 @@ const isCurrent = (href: string) =>
       </div>
     </header>
     <main>
+      <slot name="hero" />
       <div class="container">
         <slot />
       </div>
@@ -42,8 +63,8 @@ const isCurrent = (href: string) =>
     <footer class="site">
       <div class="container">
         © {new Date().getFullYear()} {SITE.name} ·
-        <a href={`https://github.com/${SITE.githubUser}`}>GitHub</a> ·
-        <a href={SITE.linkedin}>LinkedIn</a> ·
+        <a href={`https://github.com/${SITE.githubUser}`} target="_blank" rel="noopener noreferrer">GitHub</a> ·
+        <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> ·
         <a href={`mailto:${SITE.email}`}>Email</a>
       </div>
     </footer>

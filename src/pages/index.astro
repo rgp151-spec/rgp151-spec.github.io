@@ -1,25 +1,60 @@
 ---
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import NameHeading from "../components/NameHeading.astro";
+import CertBadge from "../components/CertBadge.astro";
 import { SITE } from "../config";
+import { articles, readingMinutes } from "../data/articles";
 const base = import.meta.env.BASE_URL;
 ---
 <Base>
-  <h1>{SITE.name}</h1>
-  <p class="lede">{SITE.tagline}</p>
-  <p class="actions">
-    <a class="button" href={base + "about/"}>Resume</a>
-    {SITE.status && <span class="current-status"><strong>Current status:</strong> {SITE.status}</span>}
-    {/* Hidden for now:
-    <a class="button secondary" href={base + "demos/"}>Try a live model</a>
-    */}
-  </p>
+  <section class="hero" slot="hero">
+    <div class="container">
+      <NameHeading badge={false} />
+      {SITE.status && (
+        <p class="status-badge"><span class="dot" aria-hidden="true"></span><span class="label">Current status:</span> {SITE.status}</p>
+      )}
+      <p class="tagline">{SITE.tagline}</p>
+      <p class="actions">
+        <a class="button" href={base + "about/"}>Resume</a>
+        <a class="button secondary" href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="button secondary" href={`mailto:${SITE.email}`}>Email</a>
+        <CertBadge />
+        {/* Hidden for now:
+        <a class="button secondary" href={base + "demos/"}>Try a live model</a>
+        */}
+      </p>
+      {SITE.highlights.length > 0 && (
+        <dl class="highlights">
+          {SITE.highlights.map((h) => (
+            <div>
+              <dt>{h.value}</dt>
+              <dd>{h.label}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  </section>
 
-  <h2>Explore</h2>
-  <div class="grid">
-    <a class="card" href={base + "insurance-models/"}><h3>Insurance Models</h3><p>Pricing, audit, underwriter prioritization and claims models.</p></a>
-    <a class="card" href={base + "risk-modeling/"}><h3>Risk Modeling Approaches</h3><p>Adding lift on top of bureau rate plans, and frequency class-relativity.</p></a>
-    <a class="card" href={base + "data-preparation/"}><h3>Data Preparation</h3><p>Traceable, repeatable pipelines for modeling datasets.</p></a>
-    <a class="card" href={base + "feature-engineering/"}><h3>Feature Engineering</h3><p>How domain expertise turns raw data into signal.</p></a>
-    <a class="card" href={base + "projects/"}><h3>Projects</h3><p>My public repositories on GitHub.</p></a>
+  <h2>Articles</h2>
+  <div class="article-grid">
+    {articles.map((a) => (
+      <a class="card article-card" href={`${base}${a.slug}/`}>
+        <div class="thumb" aria-hidden="true">
+          {a.image
+            ? <Image src={a.image} alt="" width={720} />
+            : <div class="topics">{a.topics?.map((t) => <span>{t}</span>)}</div>}
+        </div>
+        <div class="body">
+          <h3>{a.title}</h3>
+          <p>{a.blurb}</p>
+          <p class="meta">{readingMinutes(a.slug)} min read</p>
+        </div>
+      </a>
+    ))}
   </div>
+
+  <h2>Projects</h2>
+  <a class="card" href={base + "projects/"}><h3>GitHub repositories</h3><p>My public repositories on GitHub.</p></a>
 </Base>

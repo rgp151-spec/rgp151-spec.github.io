@@ -17,7 +17,8 @@ Then open http://localhost:4321.
 
 | What | Where |
 |---|---|
-| Name, title, email, LinkedIn, **GitHub username** | `src/config.ts` |
+| Name, title, email, LinkedIn, **GitHub username**, current status, key numbers, certification badges | `src/config.ts` (badge images in `src/images/badges/`) |
+| Article order, card blurbs and thumbnails | `src/data/articles.ts` |
 | Resume (experience, skills, education) | `src/data/resume.ts` |
 | Article pages (written from the Word documents in `src/docs/`) | `src/pages/insurance-models.md`, `src/pages/risk-modeling.md`, `src/pages/data-preparation.md`, `src/pages/feature-engineering.md`; images in `src/images/` |
 | Colors and fonts | `src/styles/global.css` |

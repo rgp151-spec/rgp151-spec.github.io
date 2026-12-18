@@ -1,10 +1,77 @@
 ---
 // Layout for Markdown pages: set `layout: ../layouts/Markdown.astro` in front matter.
+import type { MarkdownHeading } from "astro";
 import Base from "./Base.astro";
-const { frontmatter } = Astro.props;
+import { articles, readingMinutes } from "../data/articles";
+
+const { frontmatter, headings = [], file = "" } = Astro.props as {
+  frontmatter: { title: string; description?: string };
+  headings?: MarkdownHeading[];
+  file?: string;
+};
+const base = import.meta.env.BASE_URL;
+
+// Articles listed in src/data/articles.ts get a reading time and previous/next links.
+const slug = file.split(/[\\/]/).pop()?.replace(/\.md$/, "") ?? "";
+const index = articles.findIndex((a) => a.slug === slug);
+const prev = index > 0 ? articles[index - 1] : undefined;
+const next = index >= 0 && index < articles.length - 1 ? articles[index + 1] : undefined;
+
+// Longer articles (three or more sections) get an "On this page" list.
+const sections = headings.filter((h) => h.depth === 2);
 ---
 <Base title={frontmatter.title} description={frontmatter.description}>
-  <h1>{frontmatter.title}</h1>
-  {frontmatter.description && <p class="lede">{frontmatter.description}</p>}
-  <article><slot /></article>
+  <article class="prose">
+    <header class="article-head">
+      <h1>{frontmatter.title}</h1>
+      {frontmatter.description && <p class="lede">{frontmatter.description}</p>}
+      {index >= 0 && <p class="meta">{readingMinutes(slug)} min read</p>}
+    </header>
+
+    {sections.length >= 3 && (
+      <nav class="toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ol>{sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
+
+    <slot />
+
+    {(prev || next) && (
+      <nav class="article-nav" aria-label="More articles">
+        {prev ? (
+          <a class="prev" href={`${base}${prev.slug}/`}><span>Previous</span>{prev.title}</a>
+        ) : <span />}
+        {next && <a class="next" href={`${base}${next.slug}/`}><span>Next</span>{next.title}</a>}
+      </nav>
+    )}
+  </article>
+
+  <dialog class="lightbox" aria-label="Enlarged image">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <img alt="" />
+  </dialog>
 </Base>
+
+<script>
+  // Click a chart to see it full size; Esc, the close button or a click outside closes it.
+  const dialog = document.querySelector<HTMLDialogElement>("dialog.lightbox");
+  const big = dialog?.querySelector("img");
+  if (dialog && big) {
+    document.querySelectorAll<HTMLImageElement>("article.prose img").forEach((img) => {
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.title = "Click to enlarge";
+      const open = () => {
+        big.src = img.currentSrc || img.src;
+        big.alt = img.alt;
+        dialog.showModal();
+      };
+      img.addEventListener("click", open);
+      img.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      });
+    });
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  }
+</script>

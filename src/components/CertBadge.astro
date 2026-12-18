@@ -1,0 +1,19 @@
+---
+// The credential badges listed in SITE.badges, each linking to its own page.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { SITE } from "../config";
+
+const images = import.meta.glob<{ default: ImageMetadata }>("../images/badges/*.png", { eager: true });
+const badges = SITE.badges.map((b) => {
+  const img = images[`../images/badges/${b.image}`];
+  if (!img) throw new Error(`Badge image not found: src/images/badges/${b.image}`);
+  // Wide logos (such as wordmarks) are sized by a separate rule so they match the badges visually.
+  return { ...b, src: img.default, wide: img.default.width / img.default.height > 2 };
+});
+---
+{badges.map((b) => (
+  <a class:list={["cert-badge", { wide: b.wide }]} href={b.url} target="_blank" rel="noopener noreferrer" title={b.label}>
+    <Image src={b.src} alt={b.label} />
+  </a>
+))}
