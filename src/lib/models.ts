@@ -25,16 +25,6 @@ export interface ModelCard {
   order?: number;
 }
 
-export interface Metrics {
-  headline: { label: string; value: number; format?: "pct" | "num" | "int"; note?: string }[];
-  feature_importance?: { feature: string; importance: number }[];
-  lift?: { decile: number; actual: number; predicted: number }[];
-  lift_label?: string;
-  trained_at?: string;
-  n_train?: number;
-  n_test?: number;
-}
-
 export interface SchemaField {
   name: string;
   label: string;
@@ -65,10 +55,6 @@ export function listModels(): ModelCard[] {
     .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.title.localeCompare(b.title));
 }
 
-export function getMetrics(slug: string): Metrics | undefined {
-  return readJson<Metrics>(join(ROOT, slug, "metrics.json"));
-}
-
 export function getSchema(slug: string): Schema | undefined {
   return readJson<Schema>(join(ROOT, slug, "schema.json"));
 }
@@ -77,8 +63,3 @@ export function hasOnnx(slug: string): boolean {
   return existsSync(join(ROOT, slug, "model.onnx"));
 }
 
-export function formatMetric(value: number, format: "pct" | "num" | "int" = "num"): string {
-  if (format === "pct") return `${(value * 100).toFixed(1)}%`;
-  if (format === "int") return Math.round(value).toLocaleString("en-US");
-  return value.toFixed(3);
-}

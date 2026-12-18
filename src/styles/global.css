@@ -33,7 +33,10 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 a { color: var(--accent); }
-img { max-width: 100%; }
+img { max-width: 100%; height: auto; }
+/* Two images in one Markdown paragraph sit side by side and shrink to fit */
+article p:has(> img + img) { display: flex; gap: 1rem; align-items: flex-end; }
+article p:has(> img + img) img { min-width: 0; flex: 1 1 auto; }
 
 .container { max-width: var(--maxw); margin: 0 auto; padding: 0 1.25rem; }
 
@@ -79,10 +82,6 @@ a.card:hover { border-color: var(--accent); }
 .button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
 .button:disabled { opacity: .5; cursor: not-allowed; }
 
-.stats { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .8rem 1rem; }
-.stat .label { color: var(--muted); font-size: .85rem; }
-.stat .value { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 table { border-collapse: collapse; width: 100%; font-size: .92rem; }
 th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--border); }
@@ -97,7 +96,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .error { color: var(--bad); }
 .ok { color: var(--good); }
 
-/* Charts: series colors are the validated categorical slots 1 and 2 */
+/* Series colors (used by the demo probability meter) */
 :root {
   --series-1: #257de0; --series-2: #f47230;
   --viz-grid: #e7e7e7; --viz-axis: #c2c2c2; --viz-surface: var(--surface);
@@ -105,29 +104,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 @media (prefers-color-scheme: dark) {
   :root { --series-1: #338ced; --series-2: #e76624; --viz-grid: #303030; --viz-axis: #474747; }
 }
-figure.viz { margin: 0 0 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
-figure.viz svg { width: 100%; height: auto; display: block; overflow: visible; }
-figure.viz .grid { stroke: var(--viz-grid); stroke-width: 1; }
-figure.viz .axis { stroke: var(--viz-axis); stroke-width: 1; }
-figure.viz .tick { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-figure.viz .label { fill: var(--text); font-size: 13px; }
-figure.viz .value { fill: var(--muted); font-size: 12px; }
-figure.viz .mark-1 { fill: var(--series-1); }
-figure.viz .line-1, figure.viz .line-2 { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-figure.viz .line-1 { stroke: var(--series-1); }
-figure.viz .line-2 { stroke: var(--series-2); }
-figure.viz .dot-1, figure.viz .dot-2 { stroke: var(--viz-surface); stroke-width: 2; }
-figure.viz .dot-1 { fill: var(--series-1); }
-figure.viz .dot-2 { fill: var(--series-2); }
-figure.viz .hit { fill: transparent; }
-figure.viz .hit:hover { fill: var(--text); fill-opacity: .04; }
-figure.viz g[data-tip]:hover rect { fill: var(--text); fill-opacity: .04; }
-figure.viz .legend { display: flex; gap: 1rem; font-size: .85rem; color: var(--muted); margin-bottom: .5rem; }
-figure.viz .key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: .4rem; }
-figure.viz .key-1 { background: var(--series-1); }
-figure.viz .key-2 { background: var(--series-2); }
-figure.viz details { margin-top: .5rem; font-size: .9rem; }
-figure.viz summary { cursor: pointer; color: var(--muted); }
 
 /* Print: makes the About & Resume page print as a clean resume */
 @media print {

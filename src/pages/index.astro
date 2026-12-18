@@ -1,9 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { SITE } from "../config";
-import { listModels } from "../lib/models";
 const base = import.meta.env.BASE_URL;
-const models = listModels();
 ---
 <Base>
   <h1>{SITE.name}</h1>
@@ -17,11 +15,10 @@ const models = listModels();
 
   <h2>Explore</h2>
   <div class="grid">
-    {/* Hidden for now:
-    <a class="card" href={base + "insurance/"}><h3>Insurance expertise</h3><p>Pricing, claims, reserving and regulation.</p></a>
-    <a class="card" href={base + "data-science/"}><h3>Data science</h3><p>Methods, tooling and how I work.</p></a>
-    <a class="card" href={base + "models/"}><h3>Models</h3><p>{models.length} model{models.length === 1 ? "" : "s"} with performance metrics.</p></a>
-    */}
+    <a class="card" href={base + "insurance-models/"}><h3>Insurance Models</h3><p>Pricing, audit, underwriter prioritization and claims models.</p></a>
+    <a class="card" href={base + "risk-modeling/"}><h3>Risk Modeling Approaches</h3><p>Adding lift on top of bureau rate plans, and frequency class-relativity.</p></a>
+    <a class="card" href={base + "data-preparation/"}><h3>Data Preparation</h3><p>Traceable, repeatable pipelines for modeling datasets.</p></a>
+    <a class="card" href={base + "feature-engineering/"}><h3>Feature Engineering</h3><p>How domain expertise turns raw data into signal.</p></a>
     <a class="card" href={base + "projects/"}><h3>Projects</h3><p>My public repositories on GitHub.</p></a>
   </div>
 </Base>

@@ -4,3 +4,4 @@ dist/
 training/.venv/
 __pycache__/
 .DS_Store
+src/docs/

@@ -19,7 +19,7 @@ Then open http://localhost:4321.
 |---|---|
 | Name, title, email, LinkedIn, **GitHub username** | `src/config.ts` |
 | Resume (experience, skills, education) | `src/data/resume.ts` |
-| Insurance and data science pages | `src/pages/insurance.md`, `src/pages/data-science.md` |
+| Article pages (written from the Word documents in `src/docs/`) | `src/pages/insurance-models.md`, `src/pages/risk-modeling.md`, `src/pages/data-preparation.md`, `src/pages/feature-engineering.md`; images in `src/images/` |
 | Colors and fonts | `src/styles/global.css` |
 | Optional resume PDF | put it in `public/`, set `resumePdf` in `src/config.ts` |
 
@@ -32,12 +32,11 @@ Each model is a folder in `public/models/<slug>/`:
 | File | Written by | Used for |
 |---|---|---|
 | `card.json` | you | title, description, problem/data/approach/limitations |
-| `metrics.json` | training script | metric tiles, lift chart, feature importance |
+| `metrics.json` | training script | a record of test-set performance (not shown on the site) |
 | `schema.json` | training script | the demo form and batch validation |
 | `model.onnx` | training script | the live demo |
 | `sample.json` | training script | the downloadable example batch file |
 
-- **Showcase only (no demo):** set `"demo": false` in `card.json` and provide `metrics.json`. A model page is created automatically.
 - **With a live demo:** set `"demo": true` and also provide `schema.json` and `model.onnx`.
 
 ### Retrain the example model

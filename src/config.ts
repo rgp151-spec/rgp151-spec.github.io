@@ -24,10 +24,11 @@ export const SITE = {
 export const NAV = [
   { href: "", label: "Home" },
   { href: "about/", label: "About & Resume" },
+  { href: "insurance-models/", label: "Insurance Models" },
+  { href: "risk-modeling/", label: "Risk Modeling" },
+  { href: "data-preparation/", label: "Data Preparation" },
+  { href: "feature-engineering/", label: "Feature Engineering" },
   // Hidden for now:
-  // { href: "insurance/", label: "Insurance" },
-  // { href: "data-science/", label: "Data Science" },
-  // { href: "models/", label: "Models" },
   // { href: "demos/", label: "Live Demos" },
   { href: "projects/", label: "Projects" },
 ];
