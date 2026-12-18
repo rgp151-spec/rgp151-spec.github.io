@@ -39,6 +39,7 @@ export const experience: Job[] = [
       "Worked with Data Scientists to develop new model building and evaluation framework in Python.",
       "Developed new traceable data preparation pipeline in Python with Hamilton using Claude Code.",
       "Developed new generation of pricing models using Python with XGBoost.",
+      "Developed a risk model for Allianz Portugal from their raw data as part of an investor program.",
     ],
     tools: "Python, Snowflake, Claude Code, DataRobot",
   },

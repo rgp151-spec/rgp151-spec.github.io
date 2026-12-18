@@ -23,7 +23,7 @@ Then open http://localhost:4321.
 | Colors and fonts | `src/styles/global.css` |
 | Optional resume PDF | put it in `public/`, set `resumePdf` in `src/config.ts` |
 
-The About & Resume page prints as a clean resume (the button on the page, or Ctrl+P).
+The About & Resume page prints as a clean resume (Ctrl+P), and its Download PDF button serves the PDF set in `resumePdf`.
 
 ## Models
 

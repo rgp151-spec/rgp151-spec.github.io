@@ -6,12 +6,13 @@ const base = import.meta.env.BASE_URL;
 ---
 <Base title="About & Resume">
   <h1>{SITE.name}</h1>
-  <p class="lede">{SITE.title} · {SITE.location} · <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+  <p class="lede">{[SITE.title, SITE.location].filter(Boolean).map((part) => `${part} · `)}<a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
 
-  <p class="no-print">
-    <button class="button" onclick="window.print()">Print / save as PDF</button>
-    {SITE.resumePdf && <a class="button secondary" href={base + SITE.resumePdf}>Download PDF</a>}
-  </p>
+  {SITE.resumePdf && (
+    <p class="no-print">
+      <a class="button" href={base + SITE.resumePdf}>Download PDF</a>
+    </p>
+  )}
 
   <h2>Summary</h2>
   <p>{summary}</p>

@@ -6,8 +6,9 @@ const base = import.meta.env.BASE_URL;
 <Base>
   <h1>{SITE.name}</h1>
   <p class="lede">{SITE.tagline}</p>
-  <p>
+  <p class="actions">
     <a class="button" href={base + "about/"}>Resume</a>
+    {SITE.status && <span class="current-status"><strong>Current status:</strong> {SITE.status}</span>}
     {/* Hidden for now:
     <a class="button secondary" href={base + "demos/"}>Try a live model</a>
     */}

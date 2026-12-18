@@ -82,6 +82,8 @@ a.card:hover { border-color: var(--accent); }
 .button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
 .button:disabled { opacity: .5; cursor: not-allowed; }
 
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+
 
 table { border-collapse: collapse; width: 100%; font-size: .92rem; }
 th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--border); }
