@@ -5,7 +5,7 @@ export const SITE = {
   name: "Geoff Price",
   title: "",
   tagline:
-    "Data scientist and engineer with extensive experience in the development of predictive models for commercial insurance, eager to lead the development of market-leading predictive systems.",
+    "Data scientist and engineer with extensive experience in the development of predictive models for commercial insurance, excited to lead the development of market-leading predictive systems.",
   location: "Denver, CO",
 
   // Credential badges, shown in this order: after the Email button on the home
