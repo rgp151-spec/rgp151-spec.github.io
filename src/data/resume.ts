@@ -3,7 +3,7 @@
 // Source: public/Resume_DataScience.pdf
 
 export const summary =
-  "Data scientist and engineer with extensive experience in the development of predictive models for commercial insurance, eager to lead the development of market-leading predictive systems.";
+  "Data scientist and engineer with extensive experience in the development of predictive models for commercial insurance, excited to lead the development of market-leading predictive systems.";
 
 export const overview = [
   "Over 15 years of model development experience for commercial insurance, primarily Worker’s Compensation. Lead data engineer and SME at Valen Analytics, a third-party model provider for commercial insurers. While at Valen I worked with over 75 different commercial insurers to develop predictive solutions for their books. At Valen I led the development of a one-of-a-kind private commercial data consortium and used that consortium to develop numerous predictive models for major insurers. Lines of insurance that I worked with at Valen include Worker’s Compensation, Commercial Auto, Homeowners, and Personal Auto.",
